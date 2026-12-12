@@ -37,6 +37,7 @@ body.imm #rail{display:none}
 .hd{text-align:center;margin:0 0 12px}.hd1{font-size:24px;color:var(--g);font-weight:700;line-height:1.2;padding-bottom:6px;border-bottom:2px solid var(--gold);display:inline-block}
 .pair{padding:14px 6px;border-bottom:1px solid var(--line);position:relative;transition:background .3s,opacity .2s}
 .pair:last-child{border-bottom:0}
+.pair.fp{padding:8px 6px}
 .ar{direction:rtl;text-align:center;font-family:AR,"Geeza Pro","Noto Naskh Arabic",serif;font-size:calc(var(--ar)*1.08);line-height:1.95;color:var(--fg)}
 .en{text-align:center;font-size:var(--en);line-height:1.4;color:var(--fg2);margin-top:4px}
 .c1 .ar{color:var(--g)} .c1 .en{color:var(--g2)}
@@ -226,24 +227,15 @@ function suraOf(i){let k=0;while(k+1<SURSTART.length&&SURSTART[k+1]<=i)k++;retur
 function lno(i){for(let j=i;j<BOOK.length;j++)if(BOOK[j][5])return BOOK[j][5];return BOOK[BOOK.length-1][5]}
 const mk=(v,i)=>(v==='read'?'r':v==='suras'?'s':'n')+':'+i;
 let _si=null;function secIdx(i){if(!_si){_si=new Array(BOOK.length);let s=0,H=D.H,k=0;for(let j=0;j<BOOK.length;j++){while(k<H.length&&H[k][2]<=j){s++;k++}_si[j]=s}}return _si[i]}
-function pairHTML(i){const v=S.view,L=LN[i],k=L[2],key=mk(v,i),c=L[4],cv=cnts.v[key]||0;
-  return `<div class="pair c${(v==='read'&&secIdx(i)%2)?1:0} k${k}${marks.includes(key)?' mark':''}${i===flashIdx?' flash':''}${S.follow&&i===act?' act':''}" data-i="${i}">${v==='read'&&k!==2?`<span class="num">${L[5]}</span>`:''}`+
-  (k===4?`<span class="nm">${L[5]}</span>`:(k===1&&v==='suras'&&L[5]>0?`<span class="aya">${L[5]}</span>`:''))+
+function pairHTML(i,fl){const v=S.view,L=LN[i],k=L[2],key=mk(v,i),c=L[4],cv=cnts.v[key]||0;
+  return `<div class="pair${fl?' fp':''} c${(v==='read'&&secIdx(i)%2)?1:0} k${k}${marks.includes(key)?' mark':''}${i===flashIdx?' flash':''}${S.follow&&i===act?' act':''}" data-i="${i}">${v==='read'&&k!==2&&!fl?`<span class="num">${L[5]}</span>`:''}`+
+  (k===4?`<span class="nm">${L[5]}</span>`:(k===1&&v==='suras'&&L[5]>0&&!fl?`<span class="aya">${L[5]}</span>`:''))+
   `<div class="ar" lang="ar">${esc(L[0])}</div><div class="en">${esc(L[1])}</div>`+
-  (v==='read'&&L[3]&&k!==2?`<div class="pgb">${t('printed p. ')}${dig(L[3])}</div>`:'')+
+  (v==='read'&&L[3]&&k!==2&&!fl?`<div class="pgb">${t('printed p. ')}${dig(L[3])}</div>`:'')+
   (c?`<div class="cwrap"><button class="cnt${cv>=c?' done':''}" data-k="${key}" data-c="${c}">${cv>=c?'✓ '+t('done'):'● '+dig(cv)+' / '+dig(c)}</button></div>`:'')+`</div>`}
 const over=()=>{const M=$('#main');return M.scrollHeight>M.clientHeight+1};
 /* flowing page (Fill): consecutive lines run together as paragraphs like a printed book; titles stay centred */
-function flowHTML(a,b){let h='',run=[];const v=S.view;
-  const flush=()=>{if(!run.length)return;const c=(v==='read'&&secIdx(run[0])%2)?' c1':'';
-    const showN=(S.nums&&v==='read')||v==='suras';
-    const sp=(i,en)=>{const L=LN[i],n=L[5],key=mk(v,i);
-      const mark=marks.includes(key)?' style="text-decoration:underline double var(--gold)"':'';
-      const nb=(showN&&n)?`<b>${en?n:dig(n)}</b>`:'';
-      return en?`<span data-i="${i}"${mark}>${nb}${esc(L[1])} </span>`:`<span data-i="${i}"${mark}>${esc(L[0])}${nb} </span>`};
-    h+=`<div class="flow${c}"><p class="fa" lang="ar">${run.map(i=>sp(i,0)).join('')}</p><p class="fe">${run.map(i=>sp(i,1)).join('')}</p></div>`;run=[]};
-  for(let i=a;i<b;i++){const L=LN[i];if(L[2]===2||L[2]===4){flush();h+=pairHTML(i)}else run.push(i)}
-  flush();return h}
+function flowHTML(a,b){let h='';for(let i=a;i<b;i++)h+=pairHTML(i,1);return h}
 function fitFwd(a){const P=$('#page');let b=a+1;P.innerHTML=flowHTML(a,b);
   while(b<LN.length){const prev=P.innerHTML;P.innerHTML=flowHTML(a,b+1);if(over()){P.innerHTML=prev;break}b++}
   if(b-a>1&&LN[b-1][2]===2){b--;P.innerHTML=flowHTML(a,b)}
