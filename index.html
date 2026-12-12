@@ -218,7 +218,7 @@ let LN=BOOK,pages=[],cur=0,act=0,flashIdx=null,fa=0,fb=0;
 function build(){pages=[];const T=LN.length,N=S.n||3;let i=0;
   while(i<T){const a=i;let cnt=0;
     while(i<T){let j=i+1;if(LN[i][2]===2&&j<T)j++;const len=j-i;
-      if(cnt>0&&((LN[i][2]===2&&S.view!=='names')||cnt+len>N))break;cnt+=len;i=j}
+      if(cnt>0&&((LN[i][2]===2&&S.view!=='names')||cnt+len>N))break;if(len>N){cnt=N;i+=N;break}cnt+=len;i=j}
     pages.push([a,i])}}
 const pageOf=i=>{let lo=0,hi=pages.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(pages[m][0]<=i)lo=m;else hi=m-1}return lo};
 const rng=()=>S.n===0?[fa,fb]:pages[cur];
